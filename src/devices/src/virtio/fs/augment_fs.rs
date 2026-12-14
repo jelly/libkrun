@@ -337,6 +337,20 @@ impl<T: FileSystem<Inode = Inode, Handle = Handle>> FileSystem for AugmentFs<T> 
             .create(ctx, parent, name, mode, kill_priv, flags, umask, extensions)
     }
 
+    fn tmpfile(
+        &self,
+        ctx: Context,
+        parent: Inode,
+        mode: u32,
+        kill_priv: bool,
+        flags: u32,
+        umask: u32,
+        extensions: Extensions,
+    ) -> io::Result<(Entry, Option<Handle>, OpenOptions)> {
+        self.inner
+            .tmpfile(ctx, parent, mode, kill_priv, flags, umask, extensions)
+    }
+
     fn read<W: io::Write + ZeroCopyWriter>(
         &self,
         ctx: Context,

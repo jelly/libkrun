@@ -708,6 +708,7 @@ pub enum Opcode {
     CopyFileRange = 47,
     SetupMapping = 48,
     RemoveMapping = 49,
+    Tmpfile = 51,
 }
 
 #[repr(u32)]

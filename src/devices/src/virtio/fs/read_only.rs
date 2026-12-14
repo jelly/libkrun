@@ -413,6 +413,19 @@ impl FileSystem for PassthroughFsRo {
         Err(erofs())
     }
 
+    fn tmpfile(
+        &self,
+        _ctx: Context,
+        _parent: Inode,
+        _mode: u32,
+        _kill_priv: bool,
+        _flags: u32,
+        _umask: u32,
+        _extensions: Extensions,
+    ) -> io::Result<(Entry, Option<Handle>, OpenOptions)> {
+        Err(erofs())
+    }
+
     fn write<R: io::Read + ZeroCopyReader>(
         &self,
         _ctx: Context,

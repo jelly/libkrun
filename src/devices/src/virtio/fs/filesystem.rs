@@ -698,6 +698,24 @@ pub trait FileSystem {
         Err(io::Error::from_raw_os_error(bindings::LINUX_ENOSYS))
     }
 
+    /// Create an unnamed file in the directory `parent`, like `open(O_TMPFILE)`.
+    ///
+    /// Takes the same arguments as `create` except the name and returns the same values. The guest
+    /// gives the file a name later through `link`.
+    #[allow(clippy::too_many_arguments)]
+    fn tmpfile(
+        &self,
+        ctx: Context,
+        parent: Self::Inode,
+        mode: u32,
+        kill_priv: bool,
+        flags: u32,
+        umask: u32,
+        extensions: Extensions,
+    ) -> io::Result<(Entry, Option<Self::Handle>, OpenOptions)> {
+        Err(io::Error::from_raw_os_error(bindings::LINUX_ENOSYS))
+    }
+
     /// Read data from a file.
     ///
     /// Returns `size` bytes of data starting from offset `off` from the file associated with

@@ -132,6 +132,7 @@ impl<F: FileSystem + Sync> Server<F> {
             x if x == Opcode::Setlkw as u32 => self.setlkw(in_header, r, w),
             x if x == Opcode::Access as u32 => self.access(in_header, r, w),
             x if x == Opcode::Create as u32 => self.create(in_header, r, w),
+            x if x == Opcode::Tmpfile as u32 => self.create(in_header, r, w),
             x if x == Opcode::Interrupt as u32 => self.interrupt(in_header),
             x if x == Opcode::Bmap as u32 => self.bmap(in_header, r, w),
             x if x == Opcode::Destroy as u32 => self.destroy(),
@@ -1132,16 +1133,25 @@ impl<F: FileSystem + Sync> Server<F> {
 
         let kill_priv = open_flags & OPEN_KILL_SUIDGID != 0;
 
-        match self.fs.create(
-            Context::from(in_header),
-            in_header.nodeid.into(),
-            bytes_to_cstr(name)?,
-            mode,
-            kill_priv,
-            flags,
-            umask,
-            extensions,
-        ) {
+        let ctx = Context::from(in_header);
+        let parent = in_header.nodeid.into();
+        // FUSE_TMPFILE uses the FUSE_CREATE layout; the kernel sends a placeholder name.
+        let res = if in_header.opcode == Opcode::Tmpfile as u32 {
+            self.fs
+                .tmpfile(ctx, parent, mode, kill_priv, flags, umask, extensions)
+        } else {
+            self.fs.create(
+                ctx,
+                parent,
+                bytes_to_cstr(name)?,
+                mode,
+                kill_priv,
+                flags,
+                umask,
+                extensions,
+            )
+        };
+        match res {
             Ok((entry, handle, opts)) => {
                 let entry_out = EntryOut {
                     nodeid: entry.inode,
